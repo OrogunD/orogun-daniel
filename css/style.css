@@ -356,6 +356,7 @@ h1 span { display: block; }
 }
 
 /* Redaction bars. Without JavaScript the figures simply show. */
+.redact { white-space: nowrap; }
 .js .redact {
   color: transparent;
   background-image: linear-gradient(var(--ink), var(--ink));
@@ -364,7 +365,7 @@ h1 span { display: block; }
   background-size: 100% 88%;
   border-radius: 2px;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
-  transition: background-size .7s cubic-bezier(.7, 0, .2, 1), color .2s linear .25s;
+  transition: background-size .45s cubic-bezier(.7, 0, .2, 1), color .15s linear .15s;
 }
 .js .redact.is-open {
   color: var(--stamp);

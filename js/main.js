@@ -1,22 +1,46 @@
 (function () {
   'use strict';
 
-  /* Redacted figures declassify shortly after they scroll into view. */
-  var bars = document.querySelectorAll('.redact');
+  /* Redacted figures declassify as soon as they come into view.
+     Any figure already scrolled past (after a jump link or a fast scroll)
+     is opened too, so none is ever left blacked out. */
+  var bars = Array.prototype.slice.call(document.querySelectorAll('.redact'));
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (reduceMotion || !('IntersectionObserver' in window)) {
+  function openAll() {
     bars.forEach(function (bar) { bar.classList.add('is-open'); });
-    return;
+    bars = [];
   }
 
-  var watcher = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (!entry.isIntersecting) return;
-      watcher.unobserve(entry.target);
-      setTimeout(function () { entry.target.classList.add('is-open'); }, 650);
-    });
-  }, { threshold: 1, rootMargin: '0px 0px -12% 0px' });
+  if (reduceMotion) { openAll(); return; }
 
-  bars.forEach(function (bar) { watcher.observe(bar); });
+  var queued = false;
+
+  function check() {
+    queued = false;
+    var line = window.innerHeight * 0.9;
+    bars = bars.filter(function (bar) {
+      if (bar.getBoundingClientRect().top < line) {
+        bar.classList.add('is-open');
+        return false;
+      }
+      return true;
+    });
+    if (!bars.length) {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    }
+  }
+
+  function onScroll() {
+    if (!queued) {
+      queued = true;
+      window.requestAnimationFrame(check);
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  window.addEventListener('load', check);
+  check();
 })();
