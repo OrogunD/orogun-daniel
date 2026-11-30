@@ -218,7 +218,7 @@ h1 span { display: block; }
 .print {
   position: relative;
   background: #fff;
-  padding: .55rem .55rem .2rem;
+  padding: .55rem;
   box-shadow: var(--shadow);
 }
 .print::before {           /* strip of tape */
